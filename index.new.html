@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vodafone Projects - Combined Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --vf-red: #E60000;
+            --vf-red-dark: #b00000;
+            --vf-red-light: #ff3333;
+            --vf-dark: #0f0f1a;
+            --vf-card: #ffffff;
+            --vf-gray: #f7f8fc;
+            --vf-border: rgba(0,0,0,0.07);
+            --vf-text: #1a1a2e;
+            --vf-muted: #6b7280;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f0f2f8;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(230,0,0,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(230,0,0,0.03) 0%, transparent 50%);
+            color: var(--vf-text);
+            min-height: 100vh;
+        }
+
+        /* ─── LOGIN OVERLAY ─────────────────────────── */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #1a0000 0%, #2d0000 50%, #000000 100%);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .login-box {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            border-top: 5px solid var(--vf-red);
+            box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(230,0,0,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        
+        .login-box h2 {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            color: var(--vf-text);
+        }
+        
+        .login-box p.subtitle {
+            color: var(--vf-muted);
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+        
+        .login-box input {
+            width: 100%;
+            padding: 14px 18px;
+            margin: 10px 0;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.3s;
+            background: #f9fafb;
+        }
+        
+        .login-box input:focus {
+            outline: none;
+            border-color: var(--vf-red);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(230,0,0,0.1);
+        }
+        
+        .login-box button {
+            background: var(--vf-red);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 16px rgba(230,0,0,0.3);
+        }
+        
+        .login-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(230,0,0,0.4);
+        }
+        
+        .login-box button:active {
+            transform: translateY(0);
+        }
+        
+        .login-error {
+            color: #dc2626;
+            font-size: 0.85rem;
+            margin-top: 12px;
+            font-weight: 600;
+            display: none;
+            padding: 8px;
+            background: #fee2e2;
+            border-radius: 8px;
+        }
+        
+        .login-hint {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px dashed #e5e7eb;
+        }
+        
+        .role-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-left: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .role-admin { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .role-guest { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+
+        /* ─── VIEW ONLY BANNER ─────────────────────── */
+        .view-only-banner {
+            background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            text-align: center;
+            padding: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 9998;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .view-only-banner::before {
+            content: '👁️';
+            font-size: 1.2rem;
+        }
+
+        /* ─── DISABLED STATE ───────────────────────── */
+        .view-only input, 
+        .view-only select,
+        .view-only textarea {
+            background-color: #f3f4f6 !important;
+            cursor: not-allowed !important;
+            opacity: 0.7 !important;
+            pointer-events: none !important;
+        }
+        
+        .view-only .vf-btn-primary,
+        .view-only .delete-btn,
+        .view-only #exportPdfBtn {
+            display: none !important;
+        }
+        
+        .view-only .kiosk-name-input,
+        .view-only .input-field,
+        .view-only .month-input {
+            border: 1px solid #d1d5db !important;
+            background: #f9fafb !important;
+        }
+
+        /* ─── HEADER ─────────────────────────────────── */
+        .vf-header {
+            background: linear-gradient(135deg, #1a0000 0%, #2d0000 40%, #E60000 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 2px solid rgba(255,255,255,0.08);
+        }
+
+        .vf-header::before {
+            content: '';
+            position: absolute;
+            top: -60%;
+            right: -5%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .vf-header::after {
+            content: '';
+            position: absolute;
+            bottom: -40%;
+            left: 10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .vf-logo-circle {
+            width: 56px;
+            height: 56px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            border: 2px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            flex-shrink: 0;
+        }
+
+        .vf-title {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .vf-subtitle {
+            opacity: 0.75;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .vf-date-badge {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(8px);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: rgba(255,255,255,0.9);
+        }
+
+        /* ─── BUTTONS ─────────────────────────────────── */
+        .vf-btn {
+            background: white;
+            color: var(--vf-red);
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            border: 2px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.25s;
+            letter-spacing: 0.02em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vf-btn:hover {
+            background: var(--vf-red);
+            color: white;
+            border-color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        .vf-btn-primary {
+            background: var(--vf-red);
+            color: white;
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 4px 16px rgba(230,0,0,0.3);
+        }
+
+        .vf-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(230,0,0,0.5);
+            background: var(--vf-red-light);
+        }
+
+        .vf-btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ─── CARDS ───────────────────────────────────── */
+        .vf-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04);
+            border: 1px solid var(--vf-border);
+            transition: box-shadow 0.3s;
+        }
+
+        .vf-card:hover {
+            box-shadow: 0 8px 32px rgba(230,0,0,0.1), 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        /* ─── SECTION TITLE ───────────────────────────── */
+        .vf-section-title {
+            background: linear-gradient(135deg, #1a0000 0%, var(--vf-red) 100%);
+            color: white;
+            padding: 14px 22px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            margin-bottom: 24px;
+            letter-spacing: 0.03em;
+            box-shadow: 0 4px 16px rgba(230,0,0,0.25);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vf-section-title::after {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: -20px;
+            width: 100px;
+            height: 100px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+        }
+
+        /* ─── EXECUTIVE CARDS ─────────────────────────── */
+        .exec-card {
+            background: white;
+            border-radius: 18px;
+            padding: 22px 20px 18px;
+            border-top: 4px solid transparent;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .exec-card::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            opacity: 0.05;
+            background: var(--vf-red);
+        }
+
+        .exec-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(230,0,0,0.12);
+        }
+
+        .exec-icon {
+            font-size: 1.6rem;
+            display: block;
+        }
+
+        .exec-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: var(--vf-muted);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .exec-value {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--vf-text);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .exec-meta {
+            font-size: 0.8rem;
+            color: var(--vf-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .exec-calc-badge {
+            display: inline-block;
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .exec-status-select {
+            width: 100%;
+            padding: 7px 10px;
+            border-radius: 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: white;
+            border: none;
+            cursor: pointer;
+            appearance: none;
+            text-align: center;
+        }
+
+        /* ─── MONTH CARDS (compact) ────────────────────── */
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .month-card {
+            background: white;
+            border-radius: 14px;
+            padding: 16px;
+            border: 1.5px solid #e5e7eb;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .month-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--vf-red);
+        }
+
+        .month-card:hover {
+            border-color: var(--vf-red);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(230,0,0,0.1);
+        }
+
+        .month-number {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--vf-red);
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 800;
+            font-family: 'Unbounded', sans-serif;
+            box-shadow: 0 2px 8px rgba(230,0,0,0.4);
+            flex-shrink: 0;
+        }
+
+        .month-label-input {
+            font-weight: 700;
+            font-size: 0.85rem;
+            background: transparent;
+            border: none;
+            border-bottom: 1.5px dashed #e5e7eb;
+            width: calc(100% - 30px);
+            padding: 2px 0;
+            color: var(--vf-text);
+            transition: border-color 0.2s;
+        }
+
+        .month-label-input:focus {
+            outline: none;
+            border-bottom-color: var(--vf-red);
+        }
+
+        .month-field-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .month-field-row:last-child { border-bottom: none; }
+
+        .month-field-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--vf-muted);
+        }
+
+        /* ─── INPUTS ─────────────────────────────────── */
+        .input-field {
+            padding: 8px 10px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.2s;
+            background: #fffbeb;
+            color: var(--vf-text);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--vf-red);
+            box-shadow: 0 0 0 3px rgba(230,0,0,0.08);
+            background: white;
+        }
+
+        .input-number {
+            width: 90px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .month-input {
+            width: 80px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 5px 6px;
+        }
+
+        /* ─── KIOSK NAME INPUT (bigger) ──────────────── */
+        .kiosk-name-cell {
+            min-width: 170px;
+            font-weight: 700;
+        }
+
+        .kiosk-name-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1.5px solid #fca5a5;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            background: #fff5f5;
+            color: var(--vf-text);
+            transition: all 0.2s;
+            min-width: 160px;
+        }
+
+        .kiosk-name-input:focus {
+            outline: none;
+            border-color: var(--vf-red);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(230,0,0,0.1);
+        }
+
+        /* ─── TRENDS ─────────────────────────────────── */
+        .trend-positive { color: #16a34a; font-weight: 700; }
+        .trend-negative { color: #dc2626; font-weight: 700; }
+        .trend-neutral  { color: #6b7280; font-weight: 700; }
+
+        /* ─── STATUS BADGES ──────────────────────────── */
+        .status-ontime  { background: #16a34a; color: white; }
+        .status-plan    { background: #d97706; color: white; }
+        .status-review  { background: var(--vf-red); color: white; }
+
+        .exec-badge {
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            padding: 3px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+        }
+
+        /* ─── TABLE ──────────────────────────────────── */
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 14px;
+            overflow: visible;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            table-layout: auto;
+        }
+
+        .data-table th {
+            background: var(--vf-red);
+            color: white;
+            padding: 12px 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 10px;
+            border-bottom: 1px solid #f0f2f8;
+            background: white;
+            vertical-align: middle;
+            font-size: 0.88rem;
+        }
+
+        .data-table tr:hover td {
+            background: #fef9f9;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table th:first-child { border-radius: 14px 0 0 0; }
+        .data-table th:last-child  { border-radius: 0 14px 0 0; }
+
+        .category-row {
+            background: linear-gradient(90deg, #f8fafc, #f1f5f9) !important;
+            font-weight: 700;
+            color: #374151;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding-left: 16px !important;
+        }
+
+        /* ─── CHARTS ─────────────────────────────────── */
+        .chart-container {
+            position: relative;
+            height: 220px;
+            background: white;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 1px solid var(--vf-border);
+        }
+
+        /* ─── DELETE BTN ─────────────────────────────── */
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.72rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+        /* ─── ZONE AUTO BADGE ─────────────────────────── */
+        .auto-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            letter-spacing: 0.04em;
+        }
+
+        /* ─── METRIC VALUE DISPLAY ────────────────────── */
+        .zone-val {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--vf-text);
+        }
+
+        /* ─── FLOATING SUBTLE RING ────────────────────── */
+        .ring-accent {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(230,0,0,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        @media print {
+            body { background: white; }
+            .vf-btn, .vf-btn-primary, .delete-btn { display: none !important; }
+            .vf-card { box-shadow: none; border: 1px solid #e5e7eb; }
+            .login-overlay, .view-only-banner { display: none !important; }
+        }
+
+        /* ─── MODAL ──────────────────────────────────── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal-box {
+            background: white;
+            border-radius: 20px;
+            padding: 32px 28px 24px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.25);
+            transform: scale(0.92) translateY(16px);
+            transition: transform 0.25s cubic-bezier(.34,1.56,.64,1);
+            border-top: 4px solid var(--vf-red);
+            position: relative;
+        }
+        .modal-overlay.active .modal-box {
+            transform: scale(1) translateY(0);
+        }
+        .modal-title {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--vf-text);
+            margin-bottom: 20px;
+        }
+        .modal-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--vf-muted);
+            margin-bottom: 8px;
+            display: block;
+        }
+        .cat-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.18s;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: var(--vf-text);
+            background: white;
+        }
+        .cat-option:hover { border-color: var(--vf-red); background: #fff5f5; }
+        .cat-option.selected { border-color: var(--vf-red); background: #fff5f5; color: var(--vf-red); }
+        .cat-option input[type=radio] { accent-color: var(--vf-red); width: 16px; height: 16px; }
+        .modal-input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            color: var(--vf-text);
+            background: #fffbeb;
+            transition: all 0.2s;
+        }
+        .modal-input:focus { outline: none; border-color: var(--vf-red); background: white; box-shadow: 0 0 0 3px rgba(230,0,0,0.08); }
+        .modal-close {
+            position: absolute;
+            top: 14px; right: 16px;
+            background: #f3f4f6;
+            border: none;
+            border-radius: 50%;
+            width: 30px; height: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: #6b7280;
+            transition: all 0.2s;
+        }
+        .modal-close:hover { background: #fee2e2; color: var(--vf-red); }
+
+        /* ─── AUTO FIBER BADGE ───────────────────────── */
+        .fiber-auto-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            letter-spacing: 0.04em;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body class="pb-24">
+
+<!-- LOGIN OVERLAY -->
+<div id="loginOverlay" class="login-overlay">
+    <div class="login-box">
+        <h2>🔒 Vodafone Reports</h2>
+        <p class="subtitle">Secure Access Required</p>
+        <input type="password" id="passwordInput" placeholder="Enter password" autocomplete="off">
+        <button onclick="checkPassword()">🔓 Login</button>
+        <div id="loginError" class="login-error">Invalid password. Please try again.</div>
+        <div class="login-hint">
+            <strong>Admin:</strong> VFC22026 | <strong>Guest:</strong> admin2026
+        </div>
+    </div>
+</div>
+
+<!-- VIEW ONLY BANNER (hidden by default) -->
+<div id="viewOnlyBanner" class="view-only-banner" style="display: none;">
+    View Only Mode - You cannot edit data in guest mode
+</div>
+
+<!-- HEADER -->
+<header class="vf-header py-7 px-6 mb-8">
+    <div class="max-w-7xl mx-auto flex justify-between items-center gap-4 relative z-10">
+        <div class="flex items-center gap-4">
+            <div class="vf-logo-circle">📊</div>
+            <div>
+                <div class="vf-title">VODAFONE PROJECTS <span id="userRoleBadge"></span></div>
+                <div class="vf-subtitle mt-1">Combined Performance Report</div>
+                <div class="vf-date-badge mt-3 inline-block">
+                    🗓️ <span id="currentDate"></span>
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-3 items-center">
+            <button id="exportPdfBtn" onclick="exportToPDF()" class="vf-btn">
+                📄 Export PDF
+            </button>
+            <button onclick="logout()" class="vf-btn" style="background: rgba(255,255,255,0.2); color: white; border-color: rgba(255,255,255,0.3);">
+                🚪 Logout
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-6 space-y-10">
+
+    <!-- CENTRAL 2 REGIONAL PERFORMANCE HUB -->
+    <section class="vf-card p-8">
+        <div class="vf-section-title">
+            🌍 CENTRAL 2 REGIONAL PERFORMANCE HUB
+        </div>
+
+        <!-- Executive Summary (AUTO) -->
+        <div class="mb-10">
+            <div class="flex items-center gap-3 mb-6">
+                <h3 class="text-xl font-bold text-gray-800">Executive Summary</h3>
+                <span class="auto-badge">🔄 Auto-Calculated</span>
+                <span class="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">Updates from kiosk matrix below</span>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-5" id="executiveSummary"></div>
+        </div>
+
+        <!-- Zone Contribution (AUTO) -->
+        <div class="mb-10">
+            <div class="flex items-center gap-3 mb-6">
+                <h3 class="text-xl font-bold text-gray-800">Zone Contribution &amp; Regional Achievement</h3>
+                <span class="auto-badge">🔄 Auto-Calculated</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                    <h4 class="font-bold mb-4 text-red-600 text-base flex items-center gap-2">
+                        <span class="ring-accent">📍</span> Al Saad Zone
+                    </h4>
+                    <table class="data-table">
+                        <thead><tr>
+                            <th class="text-left">Product</th>
+                            <th>LMTD</th><th>MTD</th><th>Trend</th>
+                        </tr></thead>
+                        <tbody id="alSaadTotals"></tbody>
+                    </table>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-red-600 text-base flex items-center gap-2">
+                        <span class="ring-accent">📍</span> Old Airport Zone
+                    </h4>
+                    <table class="data-table">
+                        <thead><tr>
+                            <th class="text-left">Product</th>
+                            <th>LMTD</th><th>MTD</th><th>Trend</th>
+                        </tr></thead>
+                        <tbody id="oldAirportTotals"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="mb-10">
+            <h3 class="text-xl font-bold mb-2 text-gray-800">Top Performers Trends (MTD) — Live Data</h3>
+            <p class="text-sm text-gray-500 mb-5">Charts update automatically based on kiosk matrix data below</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="chart-container">
+                    <h4 class="text-xs font-bold mb-2 text-center text-gray-600 uppercase tracking-widest">Prepaid (MTD)</h4>
+                    <canvas id="prepaidChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h4 class="text-xs font-bold mb-2 text-center text-gray-600 uppercase tracking-widest">Mobility (MTD)</h4>
+                    <canvas id="mobilityChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h4 class="text-xs font-bold mb-2 text-center text-gray-600 uppercase tracking-widest">Wireless (MTD)</h4>
+                    <canvas id="wirelessChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h4 class="text-xs font-bold mb-2 text-center text-gray-600 uppercase tracking-widest">Fiber (MTD)</h4>
+                    <canvas id="fiberChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kiosk Matrices -->
+        <div class="space-y-8">
+            <h3 class="text-xl font-bold text-gray-800">Detailed Kiosk-Level Performance &amp; Growth Matrix</h3>
+
+            <!-- Al Saad Matrix -->
+            <div class="bg-gray-50 p-5 rounded-xl border border-gray-200">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="font-bold text-red-600 text-base">📍 Al Saad Zone Detailed Matrix</h4>
+                    <button onclick="addKiosk('alSaad')" class="vf-btn-primary text-sm py-2 px-4">+ Add Kiosk</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="data-table text-sm" id="alSaadMatrix" style="min-width:1400px;">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" class="text-left" style="min-width:170px;">Kiosk Name</th>
+                                <th colspan="3" class="bg-red-700">Prepaid</th>
+                                <th colspan="3" class="bg-red-700">Mobility</th>
+                                <th colspan="3" class="bg-red-700">Wireless</th>
+                                <th colspan="3" class="bg-red-700">Fiber</th>
+                                <th rowspan="2">Action</th>
+                            </tr>
+                            <tr class="bg-red-600">
+                                <th>L</th><th>M</th><th>%</th>
+                                <th>L</th><th>M</th><th>%</th>
+                                <th>L</th><th>M</th><th>%</th>
+                                <th>L</th><th>M</th><th>%</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alSaadMatrixBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Old Airport Matrix -->
+            <div class="bg-gray-50 p-5 rounded-xl border border-gray-200">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="font-bold text-red-600 text-base">📍 Old Airport Zone Detailed Matrix</h4>
+                    <button onclick="addKiosk('oldAirport')" class="vf-btn-primary text-sm py-2 px-4">+ Add Kiosk</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="data-table text-sm" id="oldAirportMatrix" style="min-width:1400px;">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" class="text-left" style="min-width:170px;">Kiosk Name</th>
+                                <th colspan="3" class="bg-red-700">Prepaid</th>
+                                <th colspan="3" class="bg-red-700">Mobility</th>
+                                <th colspan="3" class="bg-red-700">Wireless</th>
+                                <th colspan="3" class="bg-red-700">Fiber</th>
+                                <th rowspan="2">Action</th>
+                            </tr>
+                            <tr class="bg-red-600">
+                                <th>L</th><th>M</th><th>%</th>
+                                <th>L</th><th>M</th><th>%</th>
+                                <th>L</th><th>M</th><th>%</th>
+                                <th>L</th><th>M</th><th>%</th>
+                            </tr>
+                        </thead>
+                        <tbody id="oldAirportMatrixBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DSA LGC -->
+    <section class="vf-card p-8">
+        <div class="vf-section-title">
+            📊 DSA LGC — PERFORMANCE REPORT
+        </div>
+
+        <div class="mb-5 flex justify-between items-center">
+            <h3 class="text-xl font-bold text-gray-800">Monthly Performance</h3>
+            <button onclick="addMonth('dsa')" class="vf-btn-primary">+ Add New Month</button>
+        </div>
+
+        <div class="month-grid mb-10" id="dsaMonthly"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+            <div class="bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-xl border border-gray-200">
+                <h4 class="font-bold mb-4 text-gray-800 text-lg">TOTAL (ALL MONTHS)</h4>
+                <div id="dsaTotals" class="space-y-3"></div>
+            </div>
+            <div class="bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-xl border border-gray-200">
+                <h4 class="font-bold mb-4 text-gray-800 text-lg">TOTAL CONVERTED</h4>
+                <div id="dsaConverted" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+            <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl border border-blue-200">
+                <h4 class="font-bold mb-4 text-blue-800 text-lg">| JAN+FEB LIST |</h4>
+                <div id="janFebList" class="space-y-3"></div>
+            </div>
+            <div class="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl border border-green-200">
+                <h4 class="font-bold mb-4 text-green-800 text-lg">| MARCH LIST |</h4>
+                <div id="marchList" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Staff Performance</h3>
+                <button onclick="addStaff('dsa')" class="vf-btn-primary text-sm py-2 px-4">+ Add Staff</button>
+            </div>
+            <table class="data-table">
+                <thead><tr>
+                    <th class="text-left" style="min-width:180px;">Staff Name</th>
+                    <th>Sign-ups</th><th>Converted</th><th>Working Days</th><th>Action</th>
+                </tr></thead>
+                <tbody id="dsaStaff"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- SOHO -->
+    <section class="vf-card p-8">
+        <div class="vf-section-title">
+            🏢 SOHO BUSINESS LEADS — REPORT
+        </div>
+
+        <div class="mb-5 flex justify-between items-center">
+            <h3 class="text-xl font-bold text-gray-800">Monthly Pipeline</h3>
+            <button onclick="addMonth('soho')" class="vf-btn-primary">+ Add New Month</button>
+        </div>
+
+        <div class="month-grid mb-10" id="sohoMonthly"></div>
+
+        <div class="mb-10 flex justify-center">
+            <div class="bg-gradient-to-br from-green-500 to-green-700 text-white p-8 rounded-2xl shadow-lg text-center min-w-[200px]">
+                <h4 class="font-bold mb-2 text-lg opacity-90">TOTAL WON DEALS</h4>
+                <input type="number" id="totalWonInput" class="text-5xl font-bold bg-transparent border-b-2 border-white text-center w-full focus:outline-none"
+                       value="18" onchange="updateTotalWon(this.value)">
+            </div>
+        </div>
+
+        <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Recent Leads</h3>
+                <button onclick="addLead()" class="vf-btn-primary text-sm py-2 px-4">+ Add Lead</button>
+            </div>
+            <table class="data-table">
+                <thead><tr>
+                    <th class="text-left">Date</th>
+                    <th class="text-left" style="min-width:200px;">Company</th>
+                    <th>Status</th><th>Action</th>
+                </tr></thead>
+                <tbody id="recentLeads"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- FIBER SDU -->
+    <section class="vf-card p-8">
+        <div class="vf-section-title">
+            🔌 FIBER SDU — PERFORMANCE REPORT
+        </div>
+
+        <div class="mb-5 flex justify-between items-center">
+            <h3 class="text-xl font-bold text-gray-800">Monthly Performance</h3>
+            <button onclick="addMonth('fiber')" class="vf-btn-primary">+ Add New Month</button>
+        </div>
+
+        <div class="month-grid mb-10" id="fiberMonthly"></div>
+
+        <div class="mb-10">
+            <div class="flex items-center gap-2 mb-5">
+                <h3 class="text-xl font-bold text-gray-800">Status Breakdown (Total Overview)</h3>
+                <span class="fiber-auto-badge">🔄 Auto-Calculated</span>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" id="fiberTotals"></div>
+        </div>
+
+        <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Staff Performance</h3>
+                <button onclick="addStaff('fiber')" class="vf-btn-primary text-sm py-2 px-4">+ Add Staff</button>
+            </div>
+            <table class="data-table">
+                <thead><tr>
+                    <th class="text-left" style="min-width:180px;">Staff Name</th>
+                    <th>Visits</th><th>Completed</th><th>Submitted</th><th>Action</th>
+                </tr></thead>
+                <tbody id="fiberStaff"></tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<!-- ═══════════════ ADD KIOSK MODAL ═══════════════ -->
+<div class="modal-overlay" id="kioskModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeKioskModal()">✕</button>
+        <div class="modal-title">➕ Add New Kiosk</div>
+
+        <span class="modal-label">Choose Category</span>
+        <label class="cat-option" id="cat_keyAccount" onclick="selectCat('keyAccount')">
+            <input type="radio" name="kioskCat" value="keyAccount"> 🏬 Key Account Kiosk
+        </label>
+        <label class="cat-option" id="cat_miniStore" onclick="selectCat('miniStore')">
+            <input type="radio" name="kioskCat" value="miniStore"> 🏪 MM Mini Store
+        </label>
+        <label class="cat-option" id="cat_miniPrepaid" onclick="selectCat('miniPrepaid')">
+            <input type="radio" name="kioskCat" value="miniPrepaid"> 📦 MM Prepaid Mini
+        </label>
+
+        <div style="margin-top:18px;">
+            <span class="modal-label">Outlet Name</span>
+            <input type="text" id="kioskNameInput" class="modal-input" placeholder="e.g. Al Meera Muaither">
+        </div>
+
+        <div class="flex gap-3 mt-6">
+            <button onclick="closeKioskModal()"
+                style="flex:1;padding:11px;border:2px solid #e5e7eb;border-radius:10px;font-weight:700;font-size:0.88rem;cursor:pointer;background:white;color:#6b7280;">
+                Cancel
+            </button>
+            <button onclick="confirmAddKiosk()"
+                style="flex:2;padding:11px;border:none;border-radius:10px;font-weight:700;font-size:0.88rem;cursor:pointer;background:#E60000;color:white;box-shadow:0 4px 14px rgba(230,0,0,0.3);">
+                ✅ Add Kiosk
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ DATA ═══════════════ -->
+<script>
+// ═══ AUTHENTICATION SYSTEM ═══
+const AUTH_CONFIG = {
+    adminPassword: 'VFC22026',
+    guestPassword: 'admin2026'
+};
+
+let currentUser = null; // 'admin', 'guest', or null
+
+function checkPassword() {
+    const input = document.getElementById('passwordInput').value;
+    const errorDiv = document.getElementById('loginError');
+    
+    if (input === AUTH_CONFIG.adminPassword) {
+        currentUser = 'admin';
+        loginSuccess();
+    } else if (input === AUTH_CONFIG.guestPassword) {
+        currentUser = 'guest';
+        loginSuccess();
+    } else {
+        errorDiv.style.display = 'block';
+        document.getElementById('passwordInput').value = '';
+        setTimeout(() => errorDiv.style.display = 'none', 3000);
+    }
+}
+
+function loginSuccess() {
+    // Store in session so refresh doesn't require login again
+    sessionStorage.setItem('vf_user', currentUser);
+    
+    // Hide login
+    document.getElementById('loginOverlay').style.display = 'none';
+    
+    // Setup UI based on role
+    setupUserInterface();
+    
+    // Initialize app
+    initializeApp();
+}
+
+function setupUserInterface() {
+    const badge = document.getElementById('userRoleBadge');
+    const banner = document.getElementById('viewOnlyBanner');
+    const body = document.body;
+    
+    if (currentUser === 'admin') {
+        badge.className = 'role-badge role-admin';
+        badge.textContent = 'ADMIN';
+        banner.style.display = 'none';
+        body.classList.remove('view-only');
+    } else if (currentUser === 'guest') {
+        badge.className = 'role-badge role-guest';
+        badge.textContent = 'GUEST';
+        banner.style.display = 'flex';
+        body.classList.add('view-only');
+        
+        // Disable export PDF for guests (security)
+        document.getElementById('exportPdfBtn').style.display = 'none';
+    }
+}
+
+function logout() {
+    sessionStorage.removeItem('vf_user');
+    currentUser = null;
+    location.reload();
+}
+
+// Check if already logged in
+function checkExistingSession() {
+    const saved = sessionStorage.getItem('vf_user');
+    if (saved) {
+        currentUser = saved;
+        document.getElementById('loginOverlay').style.display = 'none';
+        setupUserInterface();
+        return true;
+    }
+    return false;
+}
+
+// Allow Enter key to submit password
+document.addEventListener('DOMContentLoaded', () => {
+    const pwdInput = document.getElementById('passwordInput');
+    if (pwdInput) {
+        pwdInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkPassword();
+        });
+    }
+});
+
+// Prevent guest from accessing edit functions even via console
+const originalAlert = window.alert;
+function protectEditFunction(fn, name) {
+    return function(...args) {
+        if (currentUser === 'guest') {
+            originalAlert('⚠️ View Only Mode: You do not have permission to edit data.');
+            return;
+        }
+        return fn.apply(this, args);
+    };
+}
+
+const reportData = {
+    central2: {
+        executive: {
+            prepaid:  { lmtd: 1430, mtd: 1209, status: "PLAN NEEDED" },
+            mobility: { lmtd: 132,  mtd: 114,  status: "REVIEW NEEDED" },
+            wireless: { lmtd: 5,    mtd: 7,    status: "ON TRACK" },
+            fiber:    { lmtd: 4,    mtd: 4,    status: "ON TRACK" }
+        },
+        zones: {
+            alSaad: {
+                prepaid:  { l: 1206, m: 939 },
+                mobility: { l: 94,  m: 83  },
+                wireless: { l: 2,   m: 3   },
+                fiber:    { l: 2,   m: 3   }
+            },
+            oldAirport: {
+                prepaid:  { l: 224, m: 270 },
+                mobility: { l: 38,  m: 31  },
+                wireless: { l: 3,   m: 4   },
+                fiber:    { l: 2,   m: 1   }
+            }
+        },
+        kiosks: {
+            alSaad: {
+                keyAccount: [
+                    { name: 'Al Meera Mansoura', p:{l:26,m:16}, m:{l:48,m:39}, w:{l:1,m:1},  f:{l:1,m:1} },
+                    { name: 'Lulu Bin Mahmood',  p:{l:51,m:21}, m:{l:14,m:7},  w:{l:1,m:0},  f:{l:1,m:2} }
+                ],
+                miniStore: [
+                    { name: 'Mahrousa',   p:{l:5,m:13},   m:{l:0,m:0},  w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Taif Muga',  p:{l:82,m:28},  m:{l:0,m:0},  w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Ansar sana', p:{l:64,m:54},  m:{l:4,m:4},  w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Salam hyp',  p:{l:139,m:66}, m:{l:4,m:1},  w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Paris Mun',  p:{l:68,m:34},  m:{l:3,m:6},  w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Stop Sh M',  p:{l:45,m:25},  m:{l:4,m:4},  w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Paris Doh',  p:{l:29,m:16},  m:{l:1,m:0},  w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Deal S',     p:{l:42,m:45},  m:{l:4,m:2},  w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Save More',  p:{l:51,m:29},  m:{l:1,m:6},  w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Farm F',     p:{l:26,m:12},  m:{l:7,m:3},  w:{l:0,m:2}, f:{l:0,m:0} },
+                    { name: 'Micro W',    p:{l:22,m:13},  m:{l:3,m:4},  w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Cell Tell',  p:{l:7,m:10},   m:{l:0,m:1},  w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'KABAYAN',    p:{l:0,m:56},   m:{l:0,m:0},  w:{l:0,m:0}, f:{l:0,m:0} }
+                ],
+                miniPrepaid: [
+                    { name: 'Philipine S',    p:{l:18,m:0},   m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'AHLA',           p:{l:11,m:9},   m:{l:1,m:6}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'City exxhange',  p:{l:0,m:18},   m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'GRAND BAZA',     p:{l:72,m:39},  m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'SEVEN MART',     p:{l:33,m:62},  m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Wadi Al K',      p:{l:74,m:51},  m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'MINICITY HP',    p:{l:96,m:27},  m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'METRO SPOT',     p:{l:9,m:19},   m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'BEST WAY',       p:{l:15,m:24},  m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'JANNAT SP',      p:{l:18,m:26},  m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'FRIENDS F',      p:{l:9,m:54},   m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'DAYMART',        p:{l:57,m:39},  m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'MERSAL MOBILE',  p:{l:124,m:48}, m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'FRIENDS',        p:{l:0,m:18},   m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'New Alsad',      p:{l:8,m:24},   m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'New Salam',      p:{l:5,m:43},   m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} }
+                ]
+            },
+            oldAirport: {
+                keyAccount: [
+                    { name: 'Lulu D Ring 2', p:{l:89,m:42}, m:{l:15,m:5}, w:{l:1,m:1}, f:{l:0,m:0} },
+                    { name: 'Mark & Save',   p:{l:18,m:20}, m:{l:3,m:9},  w:{l:1,m:0}, f:{l:0,m:0} }
+                ],
+                miniStore: [
+                    { name: 'Ansar',      p:{l:27,m:38}, m:{l:6,m:6}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Saudia Thu', p:{l:16,m:22}, m:{l:1,m:3}, w:{l:0,m:0}, f:{l:1,m:0} },
+                    { name: 'Falcon HM',  p:{l:8,m:17},  m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Bladna',     p:{l:7,m:20},  m:{l:2,m:3}, w:{l:0,m:1}, f:{l:0,m:0} },
+                    { name: 'Airport',    p:{l:0,m:0},   m:{l:3,m:1}, w:{l:1,m:1}, f:{l:0,m:0} },
+                    { name: 'Airport 2',  p:{l:2,m:3},   m:{l:8,m:3}, w:{l:0,m:1}, f:{l:1,m:1} }
+                ],
+                miniPrepaid: [
+                    { name: 'DAY TO DAY',   p:{l:39,m:89}, m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Kenz Baladana',p:{l:0,m:3},   m:{l:0,m:1}, w:{l:0,m:0}, f:{l:0,m:0} },
+                    { name: 'Corner SM',    p:{l:18,m:16}, m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0} }
+                ]
+            }
+        }
+    },
+    dsa: {
+        months: {
+            january2026:  { label: 'JANUARY 2026',  visits:696,  interested:220, signups:141, inProgress:99,  rfs:743 },
+            february2026: { label: 'FEBRUARY 2026', visits:1772, interested:419, signups:233, inProgress:157, rfs:0   },
+            march2026:    { label: 'MARCH 2026',    visits:412,  interested:71,  signups:34,  inProgress:29,  rfs:4   }
+        },
+        totals: {
+            allMonths: { visits:2880, interested:710, signups:408, inProgress:285, rfs:747 },
+            converted: { total:22, teleSales:12, otherChannels:10 },
+            janFebList: { visits:1663, signups:270, conv:19, inProgress:285, rfs:747 },
+            marchList:  { visits:1217, signups:138, conv:3,  inProgress:186, rfs:4   }
+        },
+        staff: [
+            { name:'Mohamed Hamad', signups:101, converted:2, workingDays:29 },
+            { name:'Abdallah Ali',  signups:88,  converted:4, workingDays:29 },
+            { name:'Salim Osta',    signups:81,  converted:7, workingDays:29 },
+            { name:'Tareq Ahmed',   signups:66,  converted:5, workingDays:31 }
+        ]
+    },
+    soho: {
+        months: {
+            january2026:  { label:'JANUARY 2026',  total:28, won:12, lost:10, negotiate:6 },
+            february2026: { label:'FEBRUARY 2026', total:18, won:5,  lost:4,  negotiate:9 },
+            march2026:    { label:'MARCH 2026',    total:8,  won:1,  lost:0,  negotiate:7 }
+        },
+        totalWon: 18,
+        leads: [
+            { date:'2026-03-09', company:'CapsLock Trading/33702329',    status:'Negotiate' },
+            { date:'2026-03-09', company:'Arun/31156991',                status:'Negotiate' },
+            { date:'2026-03-09', company:'VMak International/71738435',  status:'Negotiate' },
+            { date:'2026-03-08', company:'Araliya Delivery Service/66966510', status:'Negotiate' },
+            { date:'2026-03-08', company:'Azhar/50811856',               status:'Negotiate' }
+        ]
+    },
+    fiber: {
+        months: {
+            january2026:  { label:'JANUARY 2026',  visits:546, completed:4,  submitted:19, inProgress:1 },
+            february2026: { label:'FEBRUARY 2026', visits:297, completed:6,  submitted:16, inProgress:4 },
+            march2026:    { label:'MARCH 2026',    visits:48,  completed:1,  submitted:2,  inProgress:1 }
+        },
+        totals: { visits:891, completed:11, submitted:37, rejected:14, inProgress:6 },
+        staff:  [{ name:'Sanjetta', visits:891, completed:11, submitted:37 }]
+    }
+};
+
+let charts = {};
+
+// ──── HELPERS ────────────────────────────────────────────
+function calcTrend(l, m) {
+    if (l === 0) return m > 0 ? 100 : 0;
+    return parseFloat(((m - l) / l * 100).toFixed(1));
+}
+function getTrendClass(t) { return t > 0 ? 'trend-positive' : t < 0 ? 'trend-negative' : 'trend-neutral'; }
+function getTrendSign(t)  { return t > 0 ? '+' : ''; }
+
+// ──── AUTO-CALCULATION CHAIN ──────────────────────────────
+function recalculateZones() {
+    const prodMap = { prepaid: 'p', mobility: 'm', wireless: 'w', fiber: 'f' };
+
+    ['alSaad', 'oldAirport'].forEach(zone => {
+        const kiosks = [
+            ...reportData.central2.kiosks[zone].keyAccount,
+            ...reportData.central2.kiosks[zone].miniStore,
+            ...reportData.central2.kiosks[zone].miniPrepaid
+        ];
+
+        Object.entries(prodMap).forEach(([prod, key]) => {
+            reportData.central2.zones[zone][prod].l = kiosks.reduce((s, k) => s + (k[key].l || 0), 0);
+            reportData.central2.zones[zone][prod].m = kiosks.reduce((s, k) => s + (k[key].m || 0), 0);
+        });
+    });
+
+    renderZoneTotals();
+    recalculateExec();
+}
+
+function recalculateExec() {
+    ['prepaid', 'mobility', 'wireless', 'fiber'].forEach(prod => {
+        reportData.central2.executive[prod].lmtd =
+            reportData.central2.zones.alSaad[prod].l + reportData.central2.zones.oldAirport[prod].l;
+        reportData.central2.executive[prod].mtd =
+            reportData.central2.zones.alSaad[prod].m + reportData.central2.zones.oldAirport[prod].m;
+    });
+    renderExecutiveSummary();
+}
+
+// ──── TOP PERFORMERS ──────────────────────────────────────
+function calculateTopPerformers() {
+    const performers = { prepaid:[], mobility:[], wireless:[], fiber:[] };
+    const allKiosks = [
+        ...reportData.central2.kiosks.alSaad.keyAccount,
+        ...reportData.central2.kiosks.alSaad.miniStore,
+        ...reportData.central2.kiosks.alSaad.miniPrepaid,
+        ...reportData.central2.kiosks.oldAirport.keyAccount,
+        ...reportData.central2.kiosks.oldAirport.miniStore,
+        ...reportData.central2.kiosks.oldAirport.miniPrepaid
+    ];
+    ['p','m','w','f'].forEach((prod, idx) => {
+        const name = ['prepaid','mobility','wireless','fiber'][idx];
+        performers[name] = allKiosks
+            .map(k => ({ name: k.name, value: k[prod].m }))
+            .filter(k => k.value > 0)
+            .sort((a,b) => b.value - a.value)
+            .slice(0, 5);
+    });
+    return performers;
+}
+
+// ──── RENDER: EXECUTIVE SUMMARY (auto-calc display) ───────
+function renderExecutiveSummary() {
+    const container = document.getElementById('executiveSummary');
+    const data = reportData.central2.executive;
+    const cats = [
+        { key:'prepaid',  label:'PREPAID',  icon:'📱', border:'border-red-400' },
+        { key:'mobility', label:'MOBILITY', icon:'🚗', border:'border-blue-400' },
+        { key:'wireless', label:'WIRELESS', icon:'📡', border:'border-purple-400' },
+        { key:'fiber',    label:'FIBER',    icon:'🔌', border:'border-green-400' }
+    ];
+
+    container.innerHTML = cats.map(cat => {
+        const item = data[cat.key];
+        const trend = calcTrend(item.lmtd, item.mtd);
+        const statusClass = item.status === 'ON TRACK' ? 'status-ontime' : item.status === 'PLAN NEEDED' ? 'status-plan' : 'status-review';
+        const statusBg = item.status === 'ON TRACK' ? 'bg-green-500' : item.status === 'PLAN NEEDED' ? 'bg-yellow-500' : 'bg-red-500';
+        return `
+        <div class="exec-card ${cat.border}" style="border-top-color: var(--color)">
+            <div class="flex justify-between items-start mb-3">
+                <span class="exec-icon">${cat.icon}</span>
+                <span class="exec-badge ${statusClass}">${item.status}</span>
+            </div>
+            <div class="exec-label">${cat.label}</div>
+            <div class="exec-value">${item.mtd.toLocaleString()}</div>
+            <div class="exec-meta">
+                <span>LMTD: <strong>${item.lmtd.toLocaleString()}</strong></span>
+                <span class="${getTrendClass(trend)}">${getTrendSign(trend)}${trend}%</span>
+            </div>
+            <div class="exec-calc-badge">🔄 Auto-Calculated</div>
+            <select class="exec-status-select ${statusBg}" onchange="updateExecStatus('${cat.key}', this.value)">
+                <option value="ON TRACK"     ${item.status==='ON TRACK'     ? 'selected':''}>ON TRACK</option>
+                <option value="PLAN NEEDED"  ${item.status==='PLAN NEEDED'  ? 'selected':''}>PLAN NEEDED</option>
+                <option value="REVIEW NEEDED"${item.status==='REVIEW NEEDED'? 'selected':''}>REVIEW NEEDED</option>
+            </select>
+        </div>`;
+    }).join('');
+}
+
+function updateExecStatus(key, status) {
+    if (currentUser === 'guest') return;
+    reportData.central2.executive[key].status = status;
+    renderExecutiveSummary();
+}
+
+// ──── RENDER: ZONE TOTALS (auto-calc display) ─────────────
+function renderZoneTotals() {
+    const prods = ['prepaid','mobility','wireless','fiber'];
+    ['alSaad','oldAirport'].forEach(zone => {
+        const tbody = document.getElementById(zone + 'Totals');
+        tbody.innerHTML = prods.map(prod => {
+            const d = reportData.central2.zones[zone][prod];
+            const trend = calcTrend(d.l, d.m);
+            return `
+            <tr>
+                <td class="font-semibold capitalize text-gray-700">${prod}</td>
+                <td class="text-center"><span class="zone-val">${d.l.toLocaleString()}</span></td>
+                <td class="text-center"><span class="zone-val">${d.m.toLocaleString()}</span></td>
+                <td class="text-center font-bold ${getTrendClass(trend)}" id="${zone}_${prod}_trend">
+                    ${getTrendSign(trend)}${trend}%
+                </td>
+            </tr>`;
+        }).join('');
+    });
+}
+
+// ──── RENDER: CHARTS ──────────────────────────────────────
+function renderCharts() {
+    const performers = calculateTopPerformers();
+    const colors = { prepaid:'#E60000', mobility:'#3B82F6', wireless:'#8B5CF6', fiber:'#10B981' };
+    Object.keys(performers).forEach(type => {
+        const ctx = document.getElementById(type + 'Chart');
+        if (!ctx) return;
+        if (charts[type]) charts[type].destroy();
+        charts[type] = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: performers[type].map(p => p.name),
+                datasets: [{ data: performers[type].map(p => p.value), backgroundColor: colors[type], borderRadius: 6, borderSkipped: false }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+                    x: { grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 45 } }
+                }
+            }
+        });
+    });
+}
+
+// ──── RENDER: KIOSK MATRIX ────────────────────────────────
+function renderKioskMatrix(zone) {
+    const tbody = document.getElementById(zone + 'MatrixBody');
+    const data = reportData.central2.kiosks[zone];
+    const cats = { keyAccount:'Key Account Kiosk', miniStore:'MM Mini Store', miniPrepaid:'MM Prepaid Mini' };
+
+    tbody.innerHTML = Object.entries(cats).map(([catKey, catLabel]) => {
+        const kiosks = data[catKey] || [];
+        return `
+        <tr><td colspan="14" class="category-row">${catLabel}</td></tr>
+        ${kiosks.map((k, idx) => {
+            const id = `${zone}_${catKey}_${idx}`;
+            return `
+            <tr>
+                <td class="kiosk-name-cell">
+                    <input type="text" class="kiosk-name-input" value="${k.name}"
+                           onchange="updateKiosk('${zone}','${catKey}',${idx},'name',this.value)">
+                </td>
+                ${['p','m','w','f'].map(prod => {
+                    const trend = calcTrend(k[prod].l, k[prod].m);
+                    return `
+                    <td><input type="number" class="input-field input-number" value="${k[prod].l}"
+                               onchange="updateKioskMetric('${zone}','${catKey}',${idx},'${prod}','l',this.value)"></td>
+                    <td><input type="number" class="input-field input-number" value="${k[prod].m}"
+                               onchange="updateKioskMetric('${zone}','${catKey}',${idx},'${prod}','m',this.value)"></td>
+                    <td class="font-bold text-center ${getTrendClass(trend)}" id="${id}_${prod}_trend">
+                        ${getTrendSign(trend)}${trend}%
+                    </td>`;
+                }).join('')}
+                <td><button onclick="deleteKiosk('${zone}','${catKey}',${idx})" class="delete-btn">Delete</button></td>
+            </tr>`;
+        }).join('')}`;
+    }).join('');
+}
+
+function updateKiosk(zone, cat, idx, field, val) {
+    if (currentUser === 'guest') return;
+    reportData.central2.kiosks[zone][cat][idx][field] = val;
+}
+
+function updateKioskMetric(zone, cat, idx, prod, field, val) {
+    if (currentUser === 'guest') return;
+    reportData.central2.kiosks[zone][cat][idx][prod][field] = parseInt(val) || 0;
+    const k = reportData.central2.kiosks[zone][cat][idx];
+    const trend = calcTrend(k[prod].l, k[prod].m);
+    const el = document.getElementById(`${zone}_${cat}_${idx}_${prod}_trend`);
+    if (el) { el.className = `font-bold text-center ${getTrendClass(trend)}`; el.textContent = `${getTrendSign(trend)}${trend}%`; }
+    recalculateZones();
+    renderCharts();
+}
+
+let activeKioskZone = null;
+let selectedCat = null;
+
+function openKioskModal(zone) {
+    if (currentUser === 'guest') {
+        alert('⚠️ View Only Mode: You cannot add kiosks.');
+        return;
+    }
+    activeKioskZone = zone;
+    selectedCat = null;
+    // reset UI
+    document.querySelectorAll('.cat-option').forEach(el => el.classList.remove('selected'));
+    document.querySelectorAll('input[name="kioskCat"]').forEach(r => r.checked = false);
+    document.getElementById('kioskNameInput').value = '';
+    document.getElementById('kioskModal').classList.add('active');
+    setTimeout(() => document.getElementById('kioskNameInput').focus(), 300);
+}
+
+function closeKioskModal() {
+    document.getElementById('kioskModal').classList.remove('active');
+    activeKioskZone = null;
+    selectedCat = null;
+}
+
+function selectCat(cat) {
+    selectedCat = cat;
+    document.querySelectorAll('.cat-option').forEach(el => el.classList.remove('selected'));
+    document.getElementById('cat_' + cat).classList.add('selected');
+    const radio = document.querySelector(`input[name="kioskCat"][value="${cat}"]`);
+    if (radio) radio.checked = true;
+}
+
+function confirmAddKiosk() {
+    if (currentUser === 'guest') return;
+    if (!selectedCat) {
+        alert('Please choose a category first.');
+        return;
+    }
+    const name = document.getElementById('kioskNameInput').value.trim();
+    if (!name) {
+        document.getElementById('kioskNameInput').focus();
+        document.getElementById('kioskNameInput').style.borderColor = '#E60000';
+        setTimeout(() => document.getElementById('kioskNameInput').style.borderColor = '', 1500);
+        return;
+    }
+    reportData.central2.kiosks[activeKioskZone][selectedCat].push({
+        name, p:{l:0,m:0}, m:{l:0,m:0}, w:{l:0,m:0}, f:{l:0,m:0}
+    });
+    renderKioskMatrix(activeKioskZone);
+    recalculateZones();
+    renderCharts();
+    closeKioskModal();
+}
+
+// Close modal on overlay click
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('kioskModal').addEventListener('click', function(e) {
+        if (e.target === this) closeKioskModal();
+    });
+    // Enter key submits
+    document.getElementById('kioskNameInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') confirmAddKiosk();
+        if (e.key === 'Escape') closeKioskModal();
+    });
+});
+
+function addKiosk(zone) { openKioskModal(zone); }
+
+function deleteKiosk(zone, cat, idx) {
+    if (currentUser === 'guest') {
+        alert('⚠️ View Only Mode: You cannot delete kiosks.');
+        return;
+    }
+    if (!confirm('Delete this kiosk?')) return;
+    reportData.central2.kiosks[zone][cat].splice(idx, 1);
+    renderKioskMatrix(zone);
+    recalculateZones();
+    renderCharts();
+}
+
+// ──── DSA FUNCTIONS ───────────────────────────────────────
+function renderDSAMonths() {
+    const container = document.getElementById('dsaMonthly');
+    container.innerHTML = Object.entries(reportData.dsa.months).map(([key, m], index) => `
+    <div class="month-card">
+        <span class="month-number">${index + 1}</span>
+        <div class="flex items-center mb-3 pb-2 border-b border-gray-100 pr-7">
+            <input type="text" class="month-label-input" value="${m.label}"
+                   onchange="updateMonthLabel('dsa','${key}',this.value)">
+        </div>
+        <button onclick="deleteMonth('dsa','${key}')" class="delete-btn absolute top-10 right-2" style="padding:3px 6px;font-size:0.6rem;">×</button>
+        <div>
+            ${Object.entries({visits:'Visits',interested:'Interested',signups:'Sign-ups',inProgress:'In Progress TS',rfs:'RFS'}).map(([field,label]) => `
+            <div class="month-field-row">
+                <span class="month-field-label">${label}</span>
+                <input type="number" class="input-field month-input" value="${m[field]}"
+                       onchange="updateMonthData('dsa','${key}','${field}',this.value)">
+            </div>`).join('')}
+        </div>
+    </div>`).join('');
+}
+
+function renderDSATotals() {
+    const t = reportData.dsa.totals;
+    document.getElementById('dsaTotals').innerHTML = Object.entries(t.allMonths).map(([k,v]) => `
+    <div class="flex justify-between items-center">
+        <span class="text-gray-600 text-sm">Total ${k.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase())}:</span>
+        <input type="number" class="input-field input-number font-bold" value="${v}"
+               onchange="updateTotal('dsa','allMonths','${k}',this.value)">
+    </div>`).join('');
+
+    document.getElementById('dsaConverted').innerHTML = Object.entries(t.converted).map(([k,v]) => `
+    <div class="flex justify-between items-center">
+        <span class="text-gray-600 text-sm">${k.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase())}:</span>
+        <input type="number" class="input-field input-number font-bold" value="${v}"
+               onchange="updateTotal('dsa','converted','${k}',this.value)">
+    </div>`).join('') + `
+    <div class="mt-4 pt-4 border-t">
+        <button onclick="addList('dsa')" class="vf-btn-primary w-full text-sm">+ Add New List Period</button>
+    </div>`;
+
+    document.getElementById('janFebList').innerHTML = renderListInputs(t.janFebList, 'janFebList');
+    document.getElementById('marchList').innerHTML   = renderListInputs(t.marchList,  'marchList');
+}
+
+function renderListInputs(list, key) {
+    return Object.entries(list).map(([k,v]) => `
+    <div class="flex justify-between items-center">
+        <span class="text-gray-600 text-sm capitalize">${k === 'conv' ? 'Conv' : k}:</span>
+        <input type="number" class="input-field input-number font-bold" value="${v}"
+               onchange="updateList('dsa','${key}','${k}',this.value)">
+    </div>`).join('');
+}
+
+function renderDSAStaff() {
+    document.getElementById('dsaStaff').innerHTML = reportData.dsa.staff.map((s,i) => `
+    <tr>
+        <td><input type="text" class="input-field kiosk-name-input" value="${s.name}" style="min-width:160px;"
+                   onchange="updateStaff('dsa',${i},'name',this.value)"></td>
+        <td><input type="number" class="input-field input-number" value="${s.signups}"    onchange="updateStaff('dsa',${i},'signups',this.value)"></td>
+        <td><input type="number" class="input-field input-number" value="${s.converted}"  onchange="updateStaff('dsa',${i},'converted',this.value)"></td>
+        <td><input type="number" class="input-field input-number" value="${s.workingDays}"onchange="updateStaff('dsa',${i},'workingDays',this.value)"></td>
+        <td><button onclick="deleteStaff('dsa',${i})" class="delete-btn">Delete</button></td>
+    </tr>`).join('');
+}
+
+// ──── SOHO FUNCTIONS ──────────────────────────────────────
+function renderSOHOMonths() {
+    const container = document.getElementById('sohoMonthly');
+    container.innerHTML = Object.entries(reportData.soho.months).map(([key, m], index) => `
+    <div class="month-card">
+        <span class="month-number">${index + 1}</span>
+        <div class="flex items-center mb-3 pb-2 border-b border-gray-100 pr-7">
+            <input type="text" class="month-label-input" value="${m.label}"
+                   onchange="updateMonthLabel('soho','${key}',this.value)">
+        </div>
+        <button onclick="deleteMonth('soho','${key}')" class="delete-btn absolute top-10 right-2" style="padding:3px 6px;font-size:0.6rem;">×</button>
+        <div>
+            ${Object.entries({total:'Total Leads',won:'Won',lost:'Lost',negotiate:'Negotiate'}).map(([field,label]) => `
+            <div class="month-field-row">
+                <span class="month-field-label ${field==='won'?'text-green-600':field==='lost'?'text-red-600':field==='negotiate'?'text-yellow-600':''}">${label}</span>
+                <input type="number" class="input-field month-input" value="${m[field]}"
+                       onchange="updateMonthData('soho','${key}','${field}',this.value)">
+            </div>`).join('')}
+        </div>
+    </div>`).join('');
+}
+
+function renderSOHOLeads() {
+    document.getElementById('recentLeads').innerHTML = reportData.soho.leads.map((l,i) => `
+    <tr>
+        <td><input type="date" class="input-field" value="${l.date}" onchange="updateLead(${i},'date',this.value)"></td>
+        <td><input type="text" class="input-field kiosk-name-input w-full" value="${l.company}" style="min-width:200px;"
+                   onchange="updateLead(${i},'company',this.value)"></td>
+        <td>
+            <select class="input-field" onchange="updateLead(${i},'status',this.value)">
+                <option value="Negotiate" ${l.status==='Negotiate'?'selected':''}>Negotiate</option>
+                <option value="Won"       ${l.status==='Won'      ?'selected':''}>Won</option>
+                <option value="Lost"      ${l.status==='Lost'     ?'selected':''}>Lost</option>
+            </select>
+        </td>
+        <td><button onclick="deleteLead(${i})" class="delete-btn">Delete</button></td>
+    </tr>`).join('');
+}
+
+// ──── FIBER FUNCTIONS ─────────────────────────────────────
+function renderFiberMonths() {
+    const container = document.getElementById('fiberMonthly');
+    container.innerHTML = Object.entries(reportData.fiber.months).map(([key, m], index) => `
+    <div class="month-card">
+        <span class="month-number">${index + 1}</span>
+        <div class="flex items-center mb-3 pb-2 border-b border-gray-100 pr-7">
+            <input type="text" class="month-label-input" value="${m.label}"
+                   onchange="updateMonthLabel('fiber','${key}',this.value)">
+        </div>
+        <button onclick="deleteMonth('fiber','${key}')" class="delete-btn absolute top-10 right-2" style="padding:3px 6px;font-size:0.6rem;">×</button>
+        <div>
+            ${Object.entries({visits:'Visits',completed:'Completed',submitted:'Submitted',inProgress:'In Progress'}).map(([field,label]) => `
+            <div class="month-field-row">
+                <span class="month-field-label ${field==='completed'?'text-green-600':field==='submitted'?'text-blue-600':field==='inProgress'?'text-yellow-600':''}">${label}</span>
+                <input type="number" class="input-field month-input" value="${m[field]}"
+                       onchange="updateMonthData('fiber','${key}','${field}',this.value)">
+            </div>`).join('')}
+        </div>
+    </div>`).join('');
+}
+
+function recalculateFiberTotals() {
+    const months = Object.values(reportData.fiber.months);
+    const fields = ['visits', 'completed', 'submitted', 'inProgress'];
+    fields.forEach(f => {
+        reportData.fiber.totals[f] = months.reduce((sum, m) => sum + (m[f] || 0), 0);
+    });
+    // rejected stays manual — not in monthly data
+    renderFiberTotals();
+}
+
+function renderFiberTotals() {
+    const t = reportData.fiber.totals;
+    const autoFields = ['visits', 'completed', 'submitted', 'inProgress'];
+    const labels = { visits:'Visits', completed:'Completed', submitted:'Submitted', rejected:'Rejected', inProgress:'In Progress' };
+
+    document.getElementById('fiberTotals').innerHTML = Object.entries(t).map(([k, v]) => {
+        const isAuto = autoFields.includes(k);
+        return `
+        <div class="bg-gradient-to-br from-gray-50 to-gray-100 p-4 rounded-xl text-center border border-gray-200 relative">
+            <div class="text-xs font-bold text-gray-500 uppercase mb-1 tracking-wider">${labels[k] || k}</div>
+            ${isAuto ? `
+            <div class="fiber-auto-badge mb-2" style="justify-content:center;">🔄 Auto</div>
+            <div class="text-2xl font-bold" style="font-family:'Unbounded',sans-serif;color:var(--vf-text);">${v.toLocaleString()}</div>
+            ` : `
+            <input type="number" class="input-field input-number text-2xl font-bold w-full" value="${v}"
+                   onchange="updateTotal('fiber',null,'${k}',this.value);renderFiberTotals();">
+            `}
+        </div>`;
+    }).join('');
+}
+
+function renderFiberStaff() {
+    document.getElementById('fiberStaff').innerHTML = reportData.fiber.staff.map((s,i) => `
+    <tr>
+        <td><input type="text" class="input-field kiosk-name-input" value="${s.name}" style="min-width:160px;"
+                   onchange="updateStaff('fiber',${i},'name',this.value)"></td>
+        <td><input type="number" class="input-field input-number" value="${s.visits}"    onchange="updateStaff('fiber',${i},'visits',this.value)"></td>
+        <td><input type="number" class="input-field input-number" value="${s.completed}" onchange="updateStaff('fiber',${i},'completed',this.value)"></td>
+        <td><input type="number" class="input-field input-number" value="${s.submitted}" onchange="updateStaff('fiber',${i},'submitted',this.value)"></td>
+        <td><button onclick="deleteStaff('fiber',${i})" class="delete-btn">Delete</button></td>
+    </tr>`).join('');
+}
+
+// ──── GENERIC UPDATES ─────────────────────────────────────
+function updateMonthLabel(section, key, val) { 
+    if (currentUser === 'guest') return;
+    reportData[section].months[key].label = val; 
+}
+
+function updateMonthData(section, key, field, val) {
+    if (currentUser === 'guest') return;
+    reportData[section].months[key][field] = parseInt(val) || 0;
+    if (section === 'fiber') recalculateFiberTotals();
+}
+
+function updateTotal(section, sub, field, val) {
+    if (currentUser === 'guest') return;
+    if (sub) reportData[section].totals[sub][field] = parseInt(val) || 0;
+    else     reportData[section].totals[field]      = parseInt(val) || 0;
+}
+
+function updateList(section, list, field, val) { 
+    if (currentUser === 'guest') return;
+    reportData[section].totals[list][field] = parseInt(val) || 0; 
+}
+
+function updateStaff(section, idx, field, val) { 
+    if (currentUser === 'guest') return;
+    reportData[section].staff[idx][field] = field === 'name' ? val : (parseInt(val) || 0); 
+}
+
+function updateLead(idx, field, val) { 
+    if (currentUser === 'guest') return;
+    reportData.soho.leads[idx][field] = val; 
+}
+
+function updateTotalWon(val) { 
+    if (currentUser === 'guest') return;
+    reportData.soho.totalWon = parseInt(val) || 0; 
+}
+
+// ──── ADD / DELETE ────────────────────────────────────────
+function addMonth(section) {
+    if (currentUser === 'guest') {
+        alert('⚠️ View Only Mode: You cannot add months.');
+        return;
+    }
+    const monthName = prompt('Enter month name (e.g., APRIL 2026):');
+    if (!monthName) return;
+    const key = 'month' + Date.now();
+    const template = section === 'dsa'  ? { label:monthName, visits:0, interested:0, signups:0, inProgress:0, rfs:0 } :
+                     section === 'soho' ? { label:monthName, total:0, won:0, lost:0, negotiate:0 } :
+                                          { label:monthName, visits:0, completed:0, submitted:0, inProgress:0 };
+    reportData[section].months[key] = template;
+    if (section === 'dsa')  renderDSAMonths();
+    else if (section === 'soho') renderSOHOMonths();
+    else { renderFiberMonths(); recalculateFiberTotals(); }
+}
+
+function deleteMonth(section, key) {
+    if (currentUser === 'guest') {
+        alert('⚠️ View Only Mode: You cannot delete months.');
+        return;
+    }
+    if (!confirm('Delete this month?')) return;
+    delete reportData[section].months[key];
+    if (section === 'dsa')  renderDSAMonths();
+    else if (section === 'soho') renderSOHOMonths();
+    else { renderFiberMonths(); recalculateFiberTotals(); }
+}
+
+function addStaff(section) {
+    if (currentUser === 'guest') {
+        alert('⚠️ View Only Mode: You cannot add staff.');
+        return;
+    }
+    const template = section === 'dsa' ?
+        { name:'New Staff', signups:0, converted:0, workingDays:0 } :
+        { name:'New Staff', visits:0, completed:0, submitted:0 };
+    reportData[section].staff.push(template);
+    if (section === 'dsa') renderDSAStaff(); else renderFiberStaff();
+}
+
+function deleteStaff(section, idx) {
+    if (currentUser === 'guest') {
+        alert('⚠️ View Only Mode: You cannot delete staff.');
+        return;
+    }
+    if (!confirm('Delete this staff member?')) return;
+    reportData[section].staff.splice(idx, 1);
+    if (section === 'dsa') renderDSAStaff(); else renderFiberStaff();
+}
+
+function addLead() {
+    if (currentUser === 'guest') {
+        alert('⚠️ View Only Mode: You cannot add leads.');
+        return;
+    }
+    const today = new Date().toISOString().split('T')[0];
+    reportData.soho.leads.unshift({ date:today, company:'New Company', status:'Negotiate' });
+    renderSOHOLeads();
+}
+
+function deleteLead(idx) {
+    if (currentUser === 'guest') {
+        alert('⚠️ View Only Mode: You cannot delete leads.');
+        return;
+    }
+    if (!confirm('Delete this lead?')) return;
+    reportData.soho.leads.splice(idx, 1);
+    renderSOHOLeads();
+}
+
+function addList(section) {
+    if (currentUser === 'guest') return;
+    const name = prompt('List name (e.g., APRIL+MAY):');
+    if (!name) return;
+    const key = name.toLowerCase().replace(/[^a-z0-9]/g, '') + 'List';
+    reportData[section].totals[key] = { visits:0, signups:0, conv:0, inProgress:0, rfs:0 };
+    renderDSATotals();
+}
+
+// ──── EXPORT PDF ──────────────────────────────────────────
+function exportToPDF() {
+    if (currentUser === 'guest') {
+        alert('⚠️ View Only Mode: Export is disabled for guest users.');
+        return;
+    }
+    const btn = document.getElementById('exportPdfBtn');
+    btn.textContent = '⏳ Generating…';
+    btn.disabled = true;
+
+    const opt = {
+        margin:     [0.4, 0.3, 0.4, 0.3],
+        filename:   `Vodafone-Report-${new Date().toLocaleDateString('en-GB').replace(/\//g,'-')}.pdf`,
+        image:      { type:'jpeg', quality:0.95 },
+        html2canvas:{ scale:1.5, useCORS:true, logging:false, scrollX:0, scrollY:0 },
+        jsPDF:      { unit:'in', format:'a3', orientation:'landscape' }
+    };
+
+    html2pdf().set(opt).from(document.body).save().then(() => {
+        btn.textContent = '📄 Export PDF';
+        btn.disabled = false;
+    });
+}
+
+// ──── DATE ────────────────────────────────────────────────
+function updateDate() {
+    const el = document.getElementById('currentDate');
+    if (el) el.textContent = new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+}
+
+// ──── INIT ────────────────────────────────────────────────
+function initializeApp() {
+    updateDate();
+    setInterval(updateDate, 60000); // refresh every minute
+
+    recalculateZones(); // builds zones → exec automatically from kiosk data
+    renderCharts();
+    renderKioskMatrix('alSaad');
+    renderKioskMatrix('oldAirport');
+
+    renderDSAMonths();
+    renderDSATotals();
+    renderDSAStaff();
+
+    renderSOHOMonths();
+    renderSOHOLeads();
+
+    renderFiberMonths();
+    recalculateFiberTotals();
+    renderFiberStaff();
+}
+
+// Start the app - check session first
+if (!checkExistingSession()) {
+    // Wait for login via checkPassword()
+} else {
+    initializeApp();
+}
+</script>
+</body>
+</html>
