@@ -177,8 +177,9 @@
         }
         
         .view-only-banner::before {
-            content: '👁️';
-            font-size: 1.2rem;
+            content: 'VIEW ONLY';
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
         }
 
         /* ─── DISABLED STATE ───────────────────────── */
@@ -858,14 +859,11 @@
 <!-- LOGIN OVERLAY -->
 <div id="loginOverlay" class="login-overlay">
     <div class="login-box">
-        <h2>🔒 Vodafone Reports</h2>
+        <h2>Vodafone Reports</h2>
         <p class="subtitle">Secure Access Required</p>
         <input type="password" id="passwordInput" placeholder="Enter password" autocomplete="off">
-        <button onclick="checkPassword()">🔓 Login</button>
+        <button onclick="checkPassword()">Sign In</button>
         <div id="loginError" class="login-error">Invalid password. Please try again.</div>
-        <div class="login-hint">
-            <strong>Admin:</strong> VFC22026 | <strong>Guest:</strong> admin2026
-        </div>
     </div>
 </div>
 
@@ -878,21 +876,21 @@
 <header class="vf-header py-7 px-6 mb-8">
     <div class="max-w-7xl mx-auto flex justify-between items-center gap-4 relative z-10">
         <div class="flex items-center gap-4">
-            <div class="vf-logo-circle">📊</div>
+            <div class="vf-logo-circle">VF</div>
             <div>
                 <div class="vf-title">VODAFONE PROJECTS <span id="userRoleBadge"></span></div>
                 <div class="vf-subtitle mt-1">Combined Performance Report</div>
                 <div class="vf-date-badge mt-3 inline-block">
-                    🗓️ <span id="currentDate"></span>
+                    <span id="currentDate"></span>
                 </div>
             </div>
         </div>
         <div class="flex gap-3 items-center">
             <button id="exportPdfBtn" onclick="exportToPDF()" class="vf-btn">
-                📄 Export PDF
+                Export PDF
             </button>
             <button onclick="logout()" class="vf-btn" style="background: rgba(255,255,255,0.2); color: white; border-color: rgba(255,255,255,0.3);">
-                🚪 Logout
+                Logout
             </button>
         </div>
     </div>
@@ -903,14 +901,14 @@
     <!-- CENTRAL 2 REGIONAL PERFORMANCE HUB -->
     <section class="vf-card p-8">
         <div class="vf-section-title">
-            🌍 CENTRAL 2 REGIONAL PERFORMANCE HUB
+            CENTRAL 2 REGIONAL PERFORMANCE HUB
         </div>
 
         <!-- Executive Summary (AUTO) -->
         <div class="mb-10">
             <div class="flex items-center gap-3 mb-6">
                 <h3 class="text-xl font-bold text-gray-800">Executive Summary</h3>
-                <span class="auto-badge">🔄 Auto-Calculated</span>
+                <span class="auto-badge">Auto-Calculated</span>
                 <span class="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">Updates from kiosk matrix below</span>
             </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-5" id="executiveSummary"></div>
@@ -920,13 +918,13 @@
         <div class="mb-10">
             <div class="flex items-center gap-3 mb-6">
                 <h3 class="text-xl font-bold text-gray-800">Zone Contribution &amp; Regional Achievement</h3>
-                <span class="auto-badge">🔄 Auto-Calculated</span>
+                <span class="auto-badge">Auto-Calculated</span>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div>
-                    <h4 class="font-bold mb-4 text-red-600 text-base flex items-center gap-2">
-                        <span class="ring-accent">📍</span> Al Saad Zone
+                    <h4 class="font-bold mb-4 text-red-600 text-base">
+                        Al Saad Zone
                     </h4>
                     <table class="data-table">
                         <thead><tr>
@@ -937,8 +935,8 @@
                     </table>
                 </div>
                 <div>
-                    <h4 class="font-bold mb-4 text-red-600 text-base flex items-center gap-2">
-                        <span class="ring-accent">📍</span> Old Airport Zone
+                    <h4 class="font-bold mb-4 text-red-600 text-base">
+                        Old Airport Zone
                     </h4>
                     <table class="data-table">
                         <thead><tr>
@@ -982,7 +980,7 @@
             <!-- Al Saad Matrix -->
             <div class="bg-gray-50 p-5 rounded-xl border border-gray-200">
                 <div class="flex justify-between items-center mb-4">
-                    <h4 class="font-bold text-red-600 text-base">📍 Al Saad Zone Detailed Matrix</h4>
+                    <h4 class="font-bold text-red-600 text-base">Al Saad Zone — Detailed Matrix</h4>
                     <button onclick="addKiosk('alSaad')" class="vf-btn-primary text-sm py-2 px-4">+ Add Kiosk</button>
                 </div>
                 <div class="overflow-x-auto">
@@ -1011,7 +1009,7 @@
             <!-- Old Airport Matrix -->
             <div class="bg-gray-50 p-5 rounded-xl border border-gray-200">
                 <div class="flex justify-between items-center mb-4">
-                    <h4 class="font-bold text-red-600 text-base">📍 Old Airport Zone Detailed Matrix</h4>
+                    <h4 class="font-bold text-red-600 text-base">Old Airport Zone — Detailed Matrix</h4>
                     <button onclick="addKiosk('oldAirport')" class="vf-btn-primary text-sm py-2 px-4">+ Add Kiosk</button>
                 </div>
                 <div class="overflow-x-auto">
@@ -1042,7 +1040,7 @@
     <!-- DSA LGC -->
     <section class="vf-card p-8">
         <div class="vf-section-title">
-            📊 DSA LGC — PERFORMANCE REPORT
+            DSA LGC — PERFORMANCE REPORT
         </div>
 
         <div class="mb-5 flex justify-between items-center">
@@ -1092,7 +1090,7 @@
     <!-- SOHO -->
     <section class="vf-card p-8">
         <div class="vf-section-title">
-            🏢 SOHO BUSINESS LEADS — REPORT
+            SOHO BUSINESS LEADS — REPORT
         </div>
 
         <div class="mb-5 flex justify-between items-center">
@@ -1129,7 +1127,7 @@
     <!-- FIBER SDU -->
     <section class="vf-card p-8">
         <div class="vf-section-title">
-            🔌 FIBER SDU — PERFORMANCE REPORT
+            FIBER SDU — PERFORMANCE REPORT
         </div>
 
         <div class="mb-5 flex justify-between items-center">
@@ -1142,7 +1140,7 @@
         <div class="mb-10">
             <div class="flex items-center gap-2 mb-5">
                 <h3 class="text-xl font-bold text-gray-800">Status Breakdown (Total Overview)</h3>
-                <span class="fiber-auto-badge">🔄 Auto-Calculated</span>
+                <span class="fiber-auto-badge">Auto-Calculated</span>
             </div>
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" id="fiberTotals"></div>
         </div>
@@ -1168,17 +1166,17 @@
 <div class="modal-overlay" id="kioskModal">
     <div class="modal-box">
         <button class="modal-close" onclick="closeKioskModal()">✕</button>
-        <div class="modal-title">➕ Add New Kiosk</div>
+        <div class="modal-title">Add New Kiosk</div>
 
         <span class="modal-label">Choose Category</span>
         <label class="cat-option" id="cat_keyAccount" onclick="selectCat('keyAccount')">
-            <input type="radio" name="kioskCat" value="keyAccount"> 🏬 Key Account Kiosk
+            <input type="radio" name="kioskCat" value="keyAccount"> Key Account Kiosk
         </label>
         <label class="cat-option" id="cat_miniStore" onclick="selectCat('miniStore')">
-            <input type="radio" name="kioskCat" value="miniStore"> 🏪 MM Mini Store
+            <input type="radio" name="kioskCat" value="miniStore"> MM Mini Store
         </label>
         <label class="cat-option" id="cat_miniPrepaid" onclick="selectCat('miniPrepaid')">
-            <input type="radio" name="kioskCat" value="miniPrepaid"> 📦 MM Prepaid Mini
+            <input type="radio" name="kioskCat" value="miniPrepaid"> MM Prepaid Mini
         </label>
 
         <div style="margin-top:18px;">
@@ -1193,7 +1191,7 @@
             </button>
             <button onclick="confirmAddKiosk()"
                 style="flex:2;padding:11px;border:none;border-radius:10px;font-weight:700;font-size:0.88rem;cursor:pointer;background:#E60000;color:white;box-shadow:0 4px 14px rgba(230,0,0,0.3);">
-                ✅ Add Kiosk
+                Add Kiosk
             </button>
         </div>
     </div>
@@ -1294,7 +1292,7 @@ const originalAlert = window.alert;
 function protectEditFunction(fn, name) {
     return function(...args) {
         if (currentUser === 'guest') {
-            originalAlert('⚠️ View Only Mode: You do not have permission to edit data.');
+            originalAlert('View Only Mode: You do not have permission to edit data.');
             return;
         }
         return fn.apply(this, args);
@@ -1497,10 +1495,10 @@ function renderExecutiveSummary() {
     const container = document.getElementById('executiveSummary');
     const data = reportData.central2.executive;
     const cats = [
-        { key:'prepaid',  label:'PREPAID',  icon:'📱', border:'border-red-400' },
-        { key:'mobility', label:'MOBILITY', icon:'🚗', border:'border-blue-400' },
-        { key:'wireless', label:'WIRELESS', icon:'📡', border:'border-purple-400' },
-        { key:'fiber',    label:'FIBER',    icon:'🔌', border:'border-green-400' }
+        { key:'prepaid',  label:'PREPAID',  icon:'P', border:'border-red-400' },
+        { key:'mobility', label:'MOBILITY', icon:'M', border:'border-blue-400' },
+        { key:'wireless', label:'WIRELESS', icon:'W', border:'border-purple-400' },
+        { key:'fiber',    label:'FIBER',    icon:'F', border:'border-green-400' }
     ];
 
     container.innerHTML = cats.map(cat => {
@@ -1520,7 +1518,7 @@ function renderExecutiveSummary() {
                 <span>LMTD: <strong>${item.lmtd.toLocaleString()}</strong></span>
                 <span class="${getTrendClass(trend)}">${getTrendSign(trend)}${trend}%</span>
             </div>
-            <div class="exec-calc-badge">🔄 Auto-Calculated</div>
+            <div class="exec-calc-badge">Auto-Calculated</div>
             <select class="exec-status-select ${statusBg}" onchange="updateExecStatus('${cat.key}', this.value)">
                 <option value="ON TRACK"     ${item.status==='ON TRACK'     ? 'selected':''}>ON TRACK</option>
                 <option value="PLAN NEEDED"  ${item.status==='PLAN NEEDED'  ? 'selected':''}>PLAN NEEDED</option>
@@ -1639,7 +1637,7 @@ let selectedCat = null;
 
 function openKioskModal(zone) {
     if (currentUser === 'guest') {
-        alert('⚠️ View Only Mode: You cannot add kiosks.');
+        alert('View Only Mode: You cannot add kiosks.');
         return;
     }
     activeKioskZone = zone;
@@ -1704,7 +1702,7 @@ function addKiosk(zone) { openKioskModal(zone); }
 
 function deleteKiosk(zone, cat, idx) {
     if (currentUser === 'guest') {
-        alert('⚠️ View Only Mode: You cannot delete kiosks.');
+        alert('View Only Mode: You cannot delete kiosks.');
         return;
     }
     if (!confirm('Delete this kiosk?')) return;
@@ -1862,7 +1860,7 @@ function renderFiberTotals() {
         <div class="bg-gradient-to-br from-gray-50 to-gray-100 p-4 rounded-xl text-center border border-gray-200 relative">
             <div class="text-xs font-bold text-gray-500 uppercase mb-1 tracking-wider">${labels[k] || k}</div>
             ${isAuto ? `
-            <div class="fiber-auto-badge mb-2" style="justify-content:center;">🔄 Auto</div>
+            <div class="fiber-auto-badge mb-2" style="justify-content:center;">Auto</div>
             <div class="text-2xl font-bold" style="font-family:'Unbounded',sans-serif;color:var(--vf-text);">${v.toLocaleString()}</div>
             ` : `
             <input type="number" class="input-field input-number text-2xl font-bold w-full" value="${v}"
@@ -1925,7 +1923,7 @@ function updateTotalWon(val) {
 // ──── ADD / DELETE ────────────────────────────────────────
 function addMonth(section) {
     if (currentUser === 'guest') {
-        alert('⚠️ View Only Mode: You cannot add months.');
+        alert('View Only Mode: You cannot add months.');
         return;
     }
     const monthName = prompt('Enter month name (e.g., APRIL 2026):');
@@ -1942,7 +1940,7 @@ function addMonth(section) {
 
 function deleteMonth(section, key) {
     if (currentUser === 'guest') {
-        alert('⚠️ View Only Mode: You cannot delete months.');
+        alert('View Only Mode: You cannot delete months.');
         return;
     }
     if (!confirm('Delete this month?')) return;
@@ -1954,7 +1952,7 @@ function deleteMonth(section, key) {
 
 function addStaff(section) {
     if (currentUser === 'guest') {
-        alert('⚠️ View Only Mode: You cannot add staff.');
+        alert('View Only Mode: You cannot add staff.');
         return;
     }
     const template = section === 'dsa' ?
@@ -1966,7 +1964,7 @@ function addStaff(section) {
 
 function deleteStaff(section, idx) {
     if (currentUser === 'guest') {
-        alert('⚠️ View Only Mode: You cannot delete staff.');
+        alert('View Only Mode: You cannot delete staff.');
         return;
     }
     if (!confirm('Delete this staff member?')) return;
@@ -1976,7 +1974,7 @@ function deleteStaff(section, idx) {
 
 function addLead() {
     if (currentUser === 'guest') {
-        alert('⚠️ View Only Mode: You cannot add leads.');
+        alert('View Only Mode: You cannot add leads.');
         return;
     }
     const today = new Date().toISOString().split('T')[0];
@@ -1986,7 +1984,7 @@ function addLead() {
 
 function deleteLead(idx) {
     if (currentUser === 'guest') {
-        alert('⚠️ View Only Mode: You cannot delete leads.');
+        alert('View Only Mode: You cannot delete leads.');
         return;
     }
     if (!confirm('Delete this lead?')) return;
@@ -2006,11 +2004,11 @@ function addList(section) {
 // ──── EXPORT PDF ──────────────────────────────────────────
 function exportToPDF() {
     if (currentUser === 'guest') {
-        alert('⚠️ View Only Mode: Export is disabled for guest users.');
+        alert('View Only Mode: Export is disabled for guest users.');
         return;
     }
     const btn = document.getElementById('exportPdfBtn');
-    btn.textContent = '⏳ Generating…';
+    btn.textContent = 'Generating PDF…';
     btn.disabled = true;
 
     const opt = {
@@ -2022,7 +2020,7 @@ function exportToPDF() {
     };
 
     html2pdf().set(opt).from(document.body).save().then(() => {
-        btn.textContent = '📄 Export PDF';
+        btn.textContent = 'Export PDF';
         btn.disabled = false;
     });
 }
